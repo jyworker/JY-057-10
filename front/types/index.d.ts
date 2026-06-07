@@ -219,6 +219,87 @@ export interface WelfareStoriesResponse {
   stories: WelfareStory[];
 }
 
+// ========== 家庭成员关系 ==========
+export interface FamilyRelation {
+  relationId: string;
+  fromMemberId: string;
+  toMemberId: string;
+  relationType: string;
+  reverseRelationType: string;
+  note?: string;
+  fromMember?: FamilyMember;
+  toMember?: FamilyMember;
+}
+
+// ========== 关系图谱 ==========
+export interface RelationGraph {
+  nodes: Array<{
+    id: string;
+    name: string;
+    nickname: string;
+    status: string;
+    relationship: string;
+    photoHash: string;
+  }>;
+  edges: Array<{
+    id: string;
+    source: string;
+    target: string;
+    relationType: string;
+    reverseRelationType: string;
+    note?: string;
+  }>;
+}
+
+// ========== 生命周期事件 ==========
+export interface LifeEvent {
+  eventId: string;
+  memberId: string;
+  eventType: 'birth' | 'birthday' | 'wedding' | 'anniversary' | 'death' | 'graduation' | 'first_job' | 'other';
+  eventTitle: string;
+  eventDescription?: string;
+  eventDate: string;
+  isReminder: boolean;
+  reminderDaysBefore: number;
+  photos?: string[];
+  member?: FamilyMember;
+}
+
+// ========== 拥抱提醒 ==========
+export interface HugReminder {
+  reminderId: string;
+  memberId?: string;
+  memberName?: string;
+  memberNickname?: string;
+  relationType?: string;
+  eventType?: string;
+  eventTitle?: string;
+  eventDate?: string;
+  daysUntil: number;
+  message: string;
+  urgencyLevel: 'today' | 'urgent' | 'upcoming' | 'normal';
+}
+
+// ========== 创建关系请求 ==========
+export interface CreateRelationRequest {
+  fromMemberId: string;
+  toMemberId: string;
+  relationType: string;
+  note?: string;
+}
+
+// ========== 创建事件请求 ==========
+export interface CreateLifeEventRequest {
+  memberId: string;
+  eventType: string;
+  eventTitle: string;
+  eventDescription?: string;
+  eventDate: string;
+  isReminder?: boolean;
+  reminderDaysBefore?: number;
+  photos?: string[];
+}
+
 // ========== 全局应用类型扩展 ==========
 declare global {
   interface IAppOption {

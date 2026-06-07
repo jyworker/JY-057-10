@@ -304,5 +304,68 @@ INSERT INTO `hm_welfare_story` (`story_id`, `title`, `content`, `location`, `hel
 VALUES ('story_001', '春节的温暖', '在武汉的一位独居老人收到了来自平台的温暖关怀...', '湖北省', '2026-01-25', 1);
 
 -- ========================================
+-- 12. 家庭成员关系表 (hm_family_relation)
+-- ========================================
+DROP TABLE IF EXISTS `hm_family_relation`;
+CREATE TABLE `hm_family_relation` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `relation_id` VARCHAR(64) NOT NULL COMMENT '关系唯一标识（业务主键）',
+  `user_id` VARCHAR(64) NOT NULL COMMENT '所属用户ID',
+  `from_member_id` VARCHAR(64) NOT NULL COMMENT '起始成员ID',
+  `to_member_id` VARCHAR(64) NOT NULL COMMENT '目标成员ID',
+  `relation_type` VARCHAR(32) NOT NULL COMMENT '关系类型（father:父 mother:母 son:子 daughter:女 spouse:配偶 sibling:兄弟姊妹 grandparent:祖父母 grandchild:孙子女 uncle:叔伯 aunt:姑姨 nephew:侄甥 other:其他）',
+  `reverse_relation_type` VARCHAR(32) NOT NULL COMMENT '反向关系类型',
+  `note` VARCHAR(255) DEFAULT NULL COMMENT '备注',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_relation_id` (`relation_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_from_member_id` (`from_member_id`),
+  KEY `idx_to_member_id` (`to_member_id`),
+  UNIQUE KEY `uk_from_to_user` (`from_member_id`, `to_member_id`, `user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='家庭成员关系表（双向关系图谱）';
+
+-- ========================================
+-- 13. 生命周期事件表 (hm_life_event)
+-- ========================================
+DROP TABLE IF EXISTS `hm_life_event`;
+CREATE TABLE `hm_life_event` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `event_id` VARCHAR(64) NOT NULL COMMENT '事件唯一标识（业务主键）',
+  `user_id` VARCHAR(64) NOT NULL COMMENT '所属用户ID',
+  `member_id` VARCHAR(64) NOT NULL COMMENT '成员ID',
+  `event_type` VARCHAR(32) NOT NULL COMMENT '事件类型（birth:出生 birthday:生日 wedding:结婚 anniversary:纪念日 death:离世 graduation:毕业 first_job:第一份工作 other:其他）',
+  `event_title` VARCHAR(128) NOT NULL COMMENT '事件标题',
+  `event_description` TEXT DEFAULT NULL COMMENT '事件描述',
+  `event_date` DATE NOT NULL COMMENT '事件日期',
+  `is_reminder` TINYINT(1) DEFAULT 1 COMMENT '是否需要提醒（1:是 0:否）',
+  `reminder_days_before` INT(11) DEFAULT 7 COMMENT '提前多少天提醒',
+  `photos` TEXT DEFAULT NULL COMMENT '照片Hash数组（JSON格式）',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_event_id` (`event_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_member_id` (`member_id`),
+  KEY `idx_event_type` (`event_type`),
+  KEY `idx_event_date` (`event_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='成员生命周期事件时间轴';
+
+-- ========================================
+-- 初始化新功能测试数据
+-- ========================================
+
+-- 插入测试关系数据
+INSERT INTO `hm_family_relation` (`relation_id`, `user_id`, `from_member_id`, `to_member_id`, `relation_type`, `reverse_relation_type`, `note`) 
+VALUES ('rel_001', 'user_test', 'member_001', 'member_002', 'daughter', 'father', '父女关系');
+
+-- 插入测试生命周期事件
+INSERT INTO `hm_life_event` (`event_id`, `user_id`, `member_id`, `event_type`, `event_title`, `event_description`, `event_date`, `is_reminder`, `reminder_days_before`) 
+VALUES ('event_001', 'user_test', 'member_001', 'birthday', '妈妈的生日', '妈妈每年的生日', '1965-03-15', 1, 7),
+       ('event_002', 'user_test', 'member_001', 'wedding', '爸爸妈妈结婚纪念日', '爸爸妈妈的结婚纪念日', '1990-05-20', 1, 3),
+       ('event_003', 'user_test', 'member_002', 'birth', '爷爷的出生日', '爷爷的出生日期', '1940-07-20', 0, 0);
+
+-- ========================================
 -- 执行完毕
 -- ========================================

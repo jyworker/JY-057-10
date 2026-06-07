@@ -21,7 +21,13 @@ import {
   AnnualReportSummary,
   PublicWelfareStats,
   MyWelfareContribution,
-  WelfareStoriesResponse
+  WelfareStoriesResponse,
+  FamilyRelation,
+  RelationGraph,
+  LifeEvent,
+  HugReminder,
+  CreateRelationRequest,
+  CreateLifeEventRequest
 } from '../types/index'
 
 // ========== 用户相关 ==========
@@ -251,4 +257,131 @@ export function getMyWelfareContribution() {
  */
 export function getWelfareStories(page: number = 1, pageSize: number = 10) {
   return get<WelfareStoriesResponse>('/api/echo/public-welfare/stories', { page, pageSize })
+}
+
+// ========== 家庭成员关系相关 ==========
+
+/**
+ * 获取关系图谱
+ */
+export function getRelationGraph() {
+  return get<RelationGraph>('/api/family/relation/graph')
+}
+
+/**
+ * 获取关系列表
+ */
+export function getRelations() {
+  return get<FamilyRelation[]>('/api/family/relation/list')
+}
+
+/**
+ * 获取成员的所有关系
+ */
+export function getMemberRelations(memberId: string) {
+  return get<FamilyRelation[]>(`/api/family/relation/member/${memberId}`)
+}
+
+/**
+ * 获取关系详情
+ */
+export function getRelation(relationId: string) {
+  return get<FamilyRelation>(`/api/family/relation/${relationId}`)
+}
+
+/**
+ * 添加关系
+ */
+export function addRelation(data: CreateRelationRequest) {
+  return post<FamilyRelation>('/api/family/relation', data)
+}
+
+/**
+ * 更新关系
+ */
+export function updateRelation(relationId: string, data: Partial<FamilyRelation>) {
+  return put<FamilyRelation>(`/api/family/relation/${relationId}`, data)
+}
+
+/**
+ * 删除关系
+ */
+export function deleteRelation(relationId: string) {
+  return del<void>(`/api/family/relation/${relationId}`)
+}
+
+// ========== 生命周期事件相关 ==========
+
+/**
+ * 获取时间轴
+ */
+export function getTimeline(years?: number) {
+  const params = years ? { years } : {}
+  return get<LifeEvent[]>('/api/life-event/timeline', params)
+}
+
+/**
+ * 获取事件列表
+ */
+export function getLifeEvents() {
+  return get<LifeEvent[]>('/api/life-event/list')
+}
+
+/**
+ * 获取成员的所有事件
+ */
+export function getMemberEvents(memberId: string) {
+  return get<LifeEvent[]>(`/api/life-event/member/${memberId}`)
+}
+
+/**
+ * 获取事件详情
+ */
+export function getLifeEvent(eventId: string) {
+  return get<LifeEvent>(`/api/life-event/${eventId}`)
+}
+
+/**
+ * 添加生命周期事件
+ */
+export function addLifeEvent(data: CreateLifeEventRequest) {
+  return post<LifeEvent>('/api/life-event', data)
+}
+
+/**
+ * 更新生命周期事件
+ */
+export function updateLifeEvent(eventId: string, data: Partial<LifeEvent>) {
+  return put<LifeEvent>(`/api/life-event/${eventId}`, data)
+}
+
+/**
+ * 删除生命周期事件
+ */
+export function deleteLifeEvent(eventId: string) {
+  return del<void>(`/api/life-event/${eventId}`)
+}
+
+// ========== 拥抱提醒相关 ==========
+
+/**
+ * 获取今日提醒
+ */
+export function getTodayReminders() {
+  return get<HugReminder[]>('/api/hug-reminder/today')
+}
+
+/**
+ * 获取即将到来的提醒
+ */
+export function getUpcomingReminders(days?: number) {
+  const params = days ? { days } : {}
+  return get<HugReminder[]>('/api/hug-reminder/upcoming', params)
+}
+
+/**
+ * 获取最紧急的提醒
+ */
+export function getMostUrgentReminder() {
+  return get<HugReminder>('/api/hug-reminder/urgent')
 }

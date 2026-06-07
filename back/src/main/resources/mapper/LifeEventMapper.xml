@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hugmom.back.mapper.LifeEventMapper">
+
+    <resultMap id="BaseResultMap" type="com.hugmom.back.entity.LifeEvent">
+        <id column="id" property="id"/>
+        <result column="event_id" property="eventId"/>
+        <result column="user_id" property="userId"/>
+        <result column="member_id" property="memberId"/>
+        <result column="event_type" property="eventType"/>
+        <result column="event_title" property="eventTitle"/>
+        <result column="event_description" property="eventDescription"/>
+        <result column="event_date" property="eventDate"/>
+        <result column="is_reminder" property="isReminder"/>
+        <result column="reminder_days_before" property="reminderDaysBefore"/>
+        <result column="photos" property="photos"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, event_id, user_id, member_id, event_type, event_title, event_description,
+        event_date, is_reminder, reminder_days_before, photos, create_time, update_time
+    </sql>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_life_event
+        WHERE user_id = #{userId}
+        ORDER BY event_date DESC
+    </select>
+
+    <select id="selectByMemberId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_life_event
+        WHERE member_id = #{memberId}
+        ORDER BY event_date DESC
+    </select>
+
+    <select id="selectByEventId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_life_event
+        WHERE event_id = #{eventId}
+    </select>
+
+    <select id="selectUpcomingEvents" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM hm_life_event
+        WHERE user_id = #{userId}
+          AND is_reminder = 1
+          AND (
+              (MONTH(event_date) = MONTH(#{startDate}) AND DAY(event_date) = DAY(#{startDate}))
+              OR (MONTH(event_date) = MONTH(#{endDate}) AND DAY(event_date) = DAY(#{endDate}))
+              OR (
+                  STR_TO_DATE(CONCAT(YEAR(#{startDate}), '-', MONTH(event_date), '-', DAY(event_date)), '%Y-%m-%d') BETWEEN #{startDate} AND #{endDate}
+              )
+              OR (
+                  STR_TO_DATE(CONCAT(YEAR(#{endDate}), '-', MONTH(event_date), '-', DAY(event_date)), '%Y-%m-%d') BETWEEN #{startDate} AND #{endDate}
+              )
+          )
+        ORDER BY event_date ASC
+    </select>
+
+    <insert id="insert" parameterType="com.hugmom.back.entity.LifeEvent">
+        INSERT INTO hm_life_event (
+            event_id, user_id, member_id, event_type, event_title, event_description,
+            event_date, is_reminder, reminder_days_before, photos, create_time, update_time
+        ) VALUES (
+            #{eventId}, #{userId}, #{memberId}, #{eventType}, #{eventTitle}, #{eventDescription},
+            #{eventDate}, #{isReminder}, #{reminderDaysBefore}, #{photos}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="updateByEventId" parameterType="com.hugmom.back.entity.LifeEvent">
+        UPDATE hm_life_event
+        <set>
+            <if test="memberId != null">member_id = #{memberId},</if>
+            <if test="eventType != null">event_type = #{eventType},</if>
+            <if test="eventTitle != null">event_title = #{eventTitle},</if>
+            <if test="eventDescription != null">event_description = #{eventDescription},</if>
+            <if test="eventDate != null">event_date = #{eventDate},</if>
+            <if test="isReminder != null">is_reminder = #{isReminder},</if>
+            <if test="reminderDaysBefore != null">reminder_days_before = #{reminderDaysBefore},</if>
+            <if test="photos != null">photos = #{photos},</if>
+            update_time = NOW()
+        </set>
+        WHERE event_id = #{eventId}
+    </update>
+
+    <delete id="deleteByEventId">
+        DELETE FROM hm_life_event
+        WHERE event_id = #{eventId}
+    </delete>
+
+    <delete id="deleteByMemberId">
+        DELETE FROM hm_life_event
+        WHERE member_id = #{memberId}
+    </delete>
+
+</mapper>
